@@ -56,39 +56,35 @@ public sealed class LoanService
         loan.AddItem(item);
     }
  
-    // СТАЛО: правило порушено — виняток із контекстом
-    public void ReturnBook(int loanId, string inventoryNumber)
+// БУЛО: коди повернення без назв і сенсу
+public int ReturnBook(int loanId, string inventoryNumber)
+{
+    Loan? loan = _repository.GetById(loanId);
+ 
+    if (loan == null)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(inventoryNumber);
- 
-        Loan loan = _repository.GetById(loanId)
-            ?? throw new DomainRuleException(
-                "loan.exists",
-                $"Формуляр {loanId} не знайдено");
- 
-        if (loan.Status != LoanStatus.Active
-            && loan.Status != LoanStatus.PartiallyReturned)
-        {
-            throw new DomainRuleException(
-                "loan.returnable",
-                $"Стан {loan.Status} не дозволяє повернення");
-        }
- 
-        LoanItem item = loan.Items.FirstOrDefault(
-                x => x.Book.InventoryNumber == inventoryNumber)
-            ?? throw new DomainRuleException(
-                "loan.item.exists",
-                $"Примірника {inventoryNumber} немає у формулярі {loanId}");
- 
-        if (item.IsReturned)
-        {
-            throw new DomainRuleException(
-                "loan.item.returned",
-                $"Примірник {inventoryNumber} уже повернуто");
-        }
- 
-        loan.ReturnItem(inventoryNumber);
+        return -1;
     }
+ 
+    if (loan.Status != LoanStatus.Active
+        && loan.Status != LoanStatus.PartiallyReturned)
+    {
+        return -2;
+    }
+ 
+    LoanItem? item = loan.Items.FirstOrDefault(
+        x => x.Book.InventoryNumber == inventoryNumber);
+ 
+    if (item == null)
+    {
+        return -3;
+    }
+ 
+    // ... return -4, якщо позицію вже повернуто
+    loan.ReturnItem(inventoryNumber);
+    return 0;
+}
+
  
     public Loan? GetById(int id)
     {
