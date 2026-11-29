@@ -1,7 +1,7 @@
 namespace LibraryDesk.Core.Errors;
- 
+
 /// <summary>
-/// Порушено правило предметної області обліку видачі книжок.
+/// Порушено правило предметної області.
 /// </summary>
 public class DomainRuleException : Exception
 {
@@ -10,15 +10,15 @@ public class DomainRuleException : Exception
     {
         Rule = rule;
     }
- 
+
     public DomainRuleException(string rule, string message, Exception inner)
         : base(message, inner)
     {
         Rule = rule;
     }
- 
+
     /// <summary>
-    /// Gets the identifier of the violated rule, for example "loan.editable".
+    /// Gets ідентифікатор порушеного правила, наприклад "loan.exists".
     /// </summary>
     public string Rule { get; }
 }

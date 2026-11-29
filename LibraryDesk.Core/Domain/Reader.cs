@@ -25,18 +25,8 @@ public sealed record Reader
                 nameof(email));
         }
 
-        try
-        {
-            MailAddress address = new(email);
-
-            if (address.Address != email.Trim())
-            {
-                throw new ArgumentException(
-                    "Некоректний формат електронної пошти.",
-                    nameof(email));
-            }
-        }
-        catch (FormatException)
+        if (!MailAddress.TryCreate(email, out MailAddress? address)
+            || address.Address != email.Trim())
         {
             throw new ArgumentException(
                 "Некоректний формат електронної пошти.",
