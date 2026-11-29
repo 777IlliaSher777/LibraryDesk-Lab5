@@ -20,6 +20,21 @@ public sealed class LoanService
         _pricing = pricing;
     }
 
+    // БУЛО: барикади немає, ядро розбирає рядки саме
+    public void AddItem(
+    int loanId,
+    string inventoryNumber,
+    string title,
+    string author,
+    string days)
+    {
+        Loan loan = _repository.GetById(loanId);
+        int term = int.Parse(days);
+        Book book = new(inventoryNumber, title, author);
+        DateOnly created = DateOnly.FromDateTime(DateTime.Today);
+        loan.AddItem(new LoanItem(book, created, created.AddDays(term)));
+    }
+
     public void Place(Loan loan)
     {
         ArgumentNullException.ThrowIfNull(loan);
